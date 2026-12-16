@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*.jsonl
+!current.jsonl
+!stale.jsonl
+*.ndjson
+*.log
+.env*
+aftergreen-*.md
+aftergreen-*.png

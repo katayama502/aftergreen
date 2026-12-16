@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Aftergreen • Test evidence inspector</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102b26;--mute:#536c64;--line:#d7e1da;--mint:#c3fa85;--bg:#f3f6f1;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,.btn{padding:10px 16px;border-radius:9px;background:white;border:1px solid #cdd8d0;font-weight:550;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.45}
+button:hover,select:hover{border-color:#568471;background:#eaf4ee}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1a997b;outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+svg{vertical-align:middle;flex-shrink:0}
+header{border-bottom:1px solid var(--line);background:#fff}
+.wrap{width:min(1120px,91%);margin:auto}
+.row,nav,.toolbar,.head,.actions,.eyebrow,.brand,footer,.chips{display:flex;align-items:center;gap:12px}
+nav,.toolbar,.head,footer{justify-content:space-between}
+nav{height:72px}
+.brand{letter-spacing:-1.15px;font-weight:740;font-size:24px;gap:9px}
+nav a{font-size:14px;font-weight:550;text-decoration:none}
+nav button{border:0;background:transparent;padding:8px}
+nav .row{gap:17px}
+.lock{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:7px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,3.45vw,48px);letter-spacing:-.046em;line-height:1.16;font-weight:685;text-wrap:balance}
+h1 em{color:#168057;font-style:normal}
+:lang(ja) h1{font-size:clamp(28px,3.1vw,41px);line-height:1.4;letter-spacing:-.035em}
+.intro{padding:40px 0 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:38px;align-items:center}
+.intro p{color:var(--mute);margin-top:14px;max-width:570px;text-wrap:pretty}
+#drop{padding:23px 10px;border-radius:16px;border:1.5px dashed #8ea99c;display:flex;flex-direction:column;align-items:center;gap:10px;background:#fbfdf9}
+#drop.over{background:#deffbe;border-color:#368856}
+.primary{background:var(--ink);color:white;border:1px solid var(--ink)}
+.primary:hover{background:#215746}
+#drop small,small,.sub{font-size:13px;color:var(--mute)}
+#drop .row{gap:6px;flex-wrap:wrap;justify-content:center}
+.link{font-size:13px;background:transparent;border:none;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;color:#236048}
+.toolbar{padding:6px 0 14px;flex-wrap:wrap}
+.toolbar .row{gap:8px}
+#example{padding:7px 10px;max-width:100%;font-size:13px}
+.mono,.eyebrow,.tag{font:600 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.tag{border-radius:5px;display:inline-block;background:#e0e9e2;color:#435e55;padding:4px 8px;white-space:nowrap}
+.hero{color:#fff;background:#102e29;border-radius:20px;overflow:hidden;--accent:#ffcb71;box-shadow:0 6px 16px #11392a0b}
+.hero.current{--accent:var(--mint)}.hero.failed{--accent:#ffa097}
+.top{display:grid;grid-template-columns:44% 56%;min-height:230px}
+.summary{padding:30px 12px 30px 32px;align-self:center}
+.eyebrow{color:var(--accent);gap:8px}
+.summary h2{font-size:clamp(26px,2.55vw,36px);letter-spacing:-.04em;line-height:1.22;margin:10px 0 12px;text-wrap:balance}
+:lang(ja) .summary h2{font-size:clamp(23px,2.15vw,30px);line-height:1.45}
+.summary p{color:#c5d7cf;font-size:15px;text-wrap:pretty}
+.plot{background:radial-gradient(#a7dbc72d 1px,transparent 1.2px) 0 0/15px 15px;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 32px 20px}
+.plot .head{color:#d3e2da;font-size:12px;gap:4px}
+.track{display:flex;position:relative;justify-content:space-evenly;margin:16px 0;min-height:96px}
+.track:before{content:"";background:#6a8c7e;position:absolute;left:3%;right:3%;height:2px;top:calc(50% - 1px)}
+.point{position:relative;flex:1;display:flex;justify-content:center;align-items:center;min-width:0;font:12px var(--mono)}
+.point b{position:absolute;top:0;color:#d3e2da;font-weight:500;font-size:11px}
+.point span{position:absolute;bottom:0;color:#ccddd6}
+.point i{display:grid;place-items:center;border:4px solid #102e29;width:38px;height:38px;border-radius:50%;background:#d2e4de;color:#12362a}
+.point.passed i{background:#b9f67e}.point.failed i{background:#ffa097}
+.point.alert i,.point.limited i,.point.compound i,.point.unknown i{background:#ffcb71}
+.point.alert{background:#ffcb7112;border-block:1px dashed #ffcb7144}
+.point.alert b{color:#ffcb71}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff24;background:#051f1b42;padding:17px 0}
+.metric{display:flex;align-items:center;gap:14px;padding:0 32px;color:#c8ddd4;font-size:14px}
+.metric+.metric{border-left:1px solid #ffffff24}
+.metric b{font:500 26px/1.4 var(--mono);letter-spacing:-.05em;color:white}
+.metric:last-child b{color:var(--accent)}
+.legend{display:flex;justify-content:center;gap:15px;color:#c3d9cf;font-size:12px;flex-wrap:wrap}
+.legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.actions{flex-wrap:wrap;gap:8px}
+.section{margin:28px 0 14px;flex-wrap:wrap}
+.section h2{font-size:22px;letter-spacing:-.04em}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.event{display:grid;grid-template-columns:112px 1fr 1.5fr 1fr;align-items:center;gap:14px;padding:13px 22px;font-size:14px;border-top:1px solid #e6ece6}
+.event:first-child{border-top:0;background:#e9efe9;font-size:12px;color:#476357;font-weight:600}
+.event code{font:13px var(--mono);overflow-wrap:anywhere}
+.event span:nth-child(1){color:#647870}
+.event .row{gap:8px}.event i{font-style:normal;display:inline-block;padding:3px 9px;border-radius:6px;background:#eef2ef;font-size:13px;font-weight:550}
+.event .passed{background:#e0f4dc;color:#1e643b}
+.event .failed{background:#ffe5df;color:#92301a}
+.event .alert{background:#fff0c9;color:#855716}
+#notice,#error{background:#fff3d8;color:#754d0e;padding:14px 18px;border-radius:12px;margin:0 0 14px}
+[hidden],:empty#error,:empty#notice{display:none!important}
+.more{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px}
+details{margin:20px 0;color:var(--mute);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px 0}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0 36px;color:var(--mute);font-size:13px}
+dialog{color:var(--ink);border:0;border-radius:16px;padding:24px;width:min(580px,92vw)}
+dialog::backdrop{background:#051f1bc4}
+textarea{display:block;width:100%;height:230px;font:13px var(--mono);margin:16px 0;padding:12px;border:1px solid #9db5ac;border-radius:10px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#0d3b30;color:#fff;padding:12px 22px;border-radius:10px;box-shadow:0 4px 18px #1234;z-index:5}
+@media(max-width:850px){
+.intro{grid-template-columns:1fr;gap:20px;padding:25px 0 15px}.intro p{max-width:none}
+#drop{padding:15px 6px}.top{grid-template-columns:1fr}.plot{padding:14px 22px 20px}
+.summary{padding:24px 23px 16px}.summary h2{margin:8px 0}.metric{padding:0 18px;gap:6px}
+.event{grid-template-columns:78px 1fr 1.1fr 1fr;padding:12px;gap:7px}
+}
+@media(max-width:610px){
+nav{height:60px}.brand{font-size:21px}nav .row{gap:5px}.lock{display:none}.intro p{font-size:14px}
+.actions{width:100%}.actions button{padding:9px;font-size:13px;flex:1;gap:5px;white-space:nowrap}
+.metric{padding:0 5px;text-align:center;flex-direction:column;line-height:1.35;font-size:12px}.metric b{font-size:22px}
+.toolbar{gap:8px}.plot{padding:12px 12px 16px}.point i{width:32px;height:32px;border-width:3px}
+.legend{gap:9px;font-size:11px}.point b,.point span{font-size:10px}
+.event{grid-template-columns:1fr 1.1fr 1fr;font-size:12px}.event span:nth-child(2){display:none}.event i{padding:4px 6px;font-size:11px}.event code{font-size:12px}
+.section{margin-top:20px}.section h2{font-size:20px}.head{gap:6px}.intro .row{gap:5px}footer{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#11392e"/><path d="m7 18 7 7L28 11" fill="none" stroke="#c3fa85" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="24" r="3.4" fill="#ffcb71"/></svg>Aftergreen</div>
+<div class="row"><span class="lock" id="local"></span><button id="lang"></button><a href="https://github.com/katayama502/aftergreen" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+</nav></header>
+<main class="wrap">
+<div class="intro">
+<div><h1 id="title"></h1><p id="lead"></p></div>
+<div id="drop">
+<input hidden id="file" type="file" accept=".jsonl,.ndjson,.txt,.json">
+<div class="row"><button class="primary" id="open"></button><button id="paste"></button></div>
+<small id="droptext"></small>
+</div></div>
+<div id="error" role="alert"></div>
+<div class="toolbar"><div class="row"><span class="tag" id="mode"></span><strong id="source"></strong></div><div class="row"><label for="example" id="examples"></label><select id="example"></select></div></div>
+<div id="notice"></div>
+<section class="hero" id="hero" aria-live="polite">
+<div class="top"><div class="summary"><div class="eyebrow" id="status"></div><h2 id="verdict"></h2><p id="why"></p></div>
+<div class="plot"><div class="head"><span class="mono" id="sequence"></span><span id="window"></span></div><div class="track" id="track"></div><div class="legend" id="legend"></div></div></div>
+<div id="counts" class="counts"></div></section>
+<div class="head section"><h2 id="evidence"></h2><div class="actions"><button id="copy"></button><button id="md"></button><button id="png"></button></div></div>
+<div class="panel" id="table"></div><div id="pages" class="more"></div>
+<details><summary id="help"></summary><p id="limits"></p></details>
+<footer><span>Aftergreen 0.1.0 · MIT</span><a href="https://github.com/katayama502/aftergreen/issues" target="_blank" rel="noopener noreferrer" id="issues"></a></footer>
+</main>
+<dialog id="dialog"><div class="head"><h2 id="dialogTitle"></h2><button id="cancel" aria-label="Close">✕</button></div>
+<textarea id="input" aria-labelledby="dialogTitle" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="analyze" class="primary"></button></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*ENGINE*/</script>
+</body></html>

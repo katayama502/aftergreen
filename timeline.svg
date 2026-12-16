@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="348" viewBox="0 0 1080 348" role="img" aria-labelledby="t d">
+<title id="t">Aftergreen · test evidence</title>
+<desc id="d">A failing test on line 5 passes on line 9. Edits on lines 11 and 13 make it stale.</desc>
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#fff" opacity=".11"/></pattern>
+<g id="edit"><path d="M-9 10l6-2L10-5 5-10-8 3zM2-7l5 5" stroke="#102e29" stroke-width="2.3" fill="none" stroke-linejoin="round"/></g>
+</defs>
+<rect width="1080" height="348" rx="24" fill="#102e29"/>
+<rect width="1080" height="348" rx="24" fill="url(#dots)"/>
+<g font-family="system-ui, sans-serif" fill="#fff">
+<path d="M48 56l9 9 20-22" stroke="#c3fa85" stroke-width="5" fill="none"/><circle cx="75" cy="63" r="4.5" fill="#ffcb71"/>
+<text x="94" y="65" font-size="28" font-weight="700" letter-spacing="-1">Aftergreen</text>
+<text x="1030" y="60" text-anchor="end" fill="#c4d8cf" font-family="monospace" font-size="16">EXAMPLE  /  CLAUDE CODE</text>
+<text x="48" y="131" font-weight="650" font-size="40" letter-spacing="-1.5">Tests passed. Then the agent edited twice.</text>
+<rect x="730" y="162" width="300" height="154" rx="16" fill="#ffcb71" fill-opacity=".09" stroke="#ffcb71" stroke-opacity=".6" stroke-dasharray="6 6"/>
+<path d="M92 225H980" stroke="#76968a" stroke-width="3"/>
+<g text-anchor="middle" font-size="16" fill="#d2e4de" font-family="monospace">
+<g transform="translate(92 225)"><circle r="23"/><use href="#edit"/><text y="54">Write</text><text y="-37">L1</text></g>
+<g transform="translate(240 225)"><circle r="23"/><use href="#edit"/><text y="54">Edit</text><text y="-37">L3</text></g>
+<g transform="translate(388 225)" fill="#ffa097"><circle r="23"/><path d="M-8-8L8 8M8-8L-8 8" stroke="#102e29" stroke-width="3.5"/><text y="54">Fail</text><text y="-37">L5</text></g>
+<g transform="translate(536 225)"><circle r="23"/><use href="#edit"/><text y="54">Edit</text><text y="-37">L7</text></g>
+<g transform="translate(684 225)" fill="#c3fa85"><circle r="23"/><path d="M-11 0l7 7L11-8" stroke="#102e29" stroke-width="3.5" fill="none"/><text y="54">Pass</text><text y="-37">L9</text></g>
+<g fill="#ffcb71"><g transform="translate(806 225)"><circle r="23"/><use href="#edit"/><text y="54">Edit</text><text y="-37">L11</text></g>
+<g transform="translate(954 225)"><circle r="23"/><use href="#edit"/><text y="54">Write</text><text y="-37">L13</text></g>
+<text x="880" y="304" font-size="14" font-weight="bold">STALE · RERUN TESTS</text></g>
+</g></g></svg>

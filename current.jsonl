@@ -1,0 +1,10 @@
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: demo.py\n@@\n-a\n+b\n*** End Patch","call_id":"call_0"}}
+{"type":"response_item","payload":{"type":"custom_tool_call_output","output":"Process exited with code 0\nOutput:\nOK","call_id":"call_0"}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"pytest\"}","call_id":"call_1"}}
+{"type":"response_item","payload":{"type":"function_call_output","output":"Process exited with code 1\nOutput:\n1 failed","call_id":"call_1"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: demo.py\n@@\n-a\n+b\n*** End Patch","call_id":"call_2"}}
+{"type":"response_item","payload":{"type":"custom_tool_call_output","output":"Process exited with code 0\nOutput:\nOK","call_id":"call_2"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: demo.py\n@@\n-a\n+b\n*** End Patch","call_id":"call_3"}}
+{"type":"response_item","payload":{"type":"custom_tool_call_output","output":"Process exited with code 0\nOutput:\nOK","call_id":"call_3"}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"pytest -q\"}","call_id":"call_4"}}
+{"type":"response_item","payload":{"type":"function_call_output","output":"Process exited with code 0\nOutput:\n26 passed","call_id":"call_4"}}

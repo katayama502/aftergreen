@@ -1,0 +1,14 @@
+{
+  "name": "aftergreen",
+  "description": "Find stale test passes in Claude Code and Codex transcripts, offline.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "main": "audit.cjs",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test test.cjs"
+  },
+  "engines": {"node": ">=18"},
+  "repository": "github:katayama502/aftergreen"
+}

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Aftergreen • Test evidence inspector</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102b26;--mute:#536c64;--line:#d7e1da;--mint:#c3fa85;--bg:#f3f6f1;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,.btn{padding:10px 16px;border-radius:9px;background:white;border:1px solid #cdd8d0;font-weight:550;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.45}
+button:hover,select:hover{border-color:#568471;background:#eaf4ee}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1a997b;outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+svg{vertical-align:middle;flex-shrink:0}
+header{border-bottom:1px solid var(--line);background:#fff}
+.wrap{width:min(1120px,91%);margin:auto}
+.row,nav,.toolbar,.head,.actions,.eyebrow,.brand,footer,.chips{display:flex;align-items:center;gap:12px}
+nav,.toolbar,.head,footer{justify-content:space-between}
+nav{height:72px}
+.brand{letter-spacing:-1.15px;font-weight:740;font-size:24px;gap:9px}
+nav a{font-size:14px;font-weight:550;text-decoration:none}
+nav button{border:0;background:transparent;padding:8px}
+nav .row{gap:17px}
+.lock{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:7px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,3.45vw,48px);letter-spacing:-.046em;line-height:1.16;font-weight:685;text-wrap:balance}
+h1 em{color:#168057;font-style:normal}
+:lang(ja) h1{font-size:clamp(28px,3.1vw,41px);line-height:1.4;letter-spacing:-.035em}
+.intro{padding:40px 0 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:38px;align-items:center}
+.intro p{color:var(--mute);margin-top:14px;max-width:570px;text-wrap:pretty}
+#drop{padding:23px 10px;border-radius:16px;border:1.5px dashed #8ea99c;display:flex;flex-direction:column;align-items:center;gap:10px;background:#fbfdf9}
+#drop.over{background:#deffbe;border-color:#368856}
+.primary{background:var(--ink);color:white;border:1px solid var(--ink)}
+.primary:hover{background:#215746}
+#drop small,small,.sub{font-size:13px;color:var(--mute)}
+#drop .row{gap:6px;flex-wrap:wrap;justify-content:center}
+.link{font-size:13px;background:transparent;border:none;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;color:#236048}
+.toolbar{padding:6px 0 14px;flex-wrap:wrap}
+.toolbar .row{gap:8px}
+#example{padding:7px 10px;max-width:100%;font-size:13px}
+.mono,.eyebrow,.tag{font:600 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.tag{border-radius:5px;display:inline-block;background:#e0e9e2;color:#435e55;padding:4px 8px;white-space:nowrap}
+.hero{color:#fff;background:#102e29;border-radius:20px;overflow:hidden;--accent:#ffcb71;box-shadow:0 6px 16px #11392a0b}
+.hero.current{--accent:var(--mint)}.hero.failed{--accent:#ffa097}
+.top{display:grid;grid-template-columns:44% 56%;min-height:230px}
+.summary{padding:30px 12px 30px 32px;align-self:center}
+.eyebrow{color:var(--accent);gap:8px}
+.summary h2{font-size:clamp(26px,2.55vw,36px);letter-spacing:-.04em;line-height:1.22;margin:10px 0 12px;text-wrap:balance}
+:lang(ja) .summary h2{font-size:clamp(23px,2.15vw,30px);line-height:1.45}
+.summary p{color:#c5d7cf;font-size:15px;text-wrap:pretty}
+.plot{background:radial-gradient(#a7dbc72d 1px,transparent 1.2px) 0 0/15px 15px;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 32px 20px}
+.plot .head{color:#d3e2da;font-size:12px;gap:4px}
+.track{display:flex;position:relative;justify-content:space-evenly;margin:16px 0;min-height:96px}
+.track:before{content:"";background:#6a8c7e;position:absolute;left:3%;right:3%;height:2px;top:calc(50% - 1px)}
+.point{position:relative;flex:1;display:flex;justify-content:center;align-items:center;min-width:0;font:12px var(--mono)}
+.point b{position:absolute;top:0;color:#d3e2da;font-weight:500;font-size:11px}
+.point span{position:absolute;bottom:0;color:#ccddd6}
+.point i{display:grid;place-items:center;border:4px solid #102e29;width:38px;height:38px;border-radius:50%;background:#d2e4de;color:#12362a}
+.point.passed i{background:#b9f67e}.point.failed i{background:#ffa097}
+.point.alert i,.point.limited i,.point.compound i,.point.unknown i{background:#ffcb71}
+.point.alert{background:#ffcb7112;border-block:1px dashed #ffcb7144}
+.point.alert b{color:#ffcb71}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff24;background:#051f1b42;padding:17px 0}
+.metric{display:flex;align-items:center;gap:14px;padding:0 32px;color:#c8ddd4;font-size:14px}
+.metric+.metric{border-left:1px solid #ffffff24}
+.metric b{font:500 26px/1.4 var(--mono);letter-spacing:-.05em;color:white}
+.metric:last-child b{color:var(--accent)}
+.legend{display:flex;justify-content:center;gap:15px;color:#c3d9cf;font-size:12px;flex-wrap:wrap}
+.legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.actions{flex-wrap:wrap;gap:8px}
+.section{margin:28px 0 14px;flex-wrap:wrap}
+.section h2{font-size:22px;letter-spacing:-.04em}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.event{display:grid;grid-template-columns:112px 1fr 1.5fr 1fr;align-items:center;gap:14px;padding:13px 22px;font-size:14px;border-top:1px solid #e6ece6}
+.event:first-child{border-top:0;background:#e9efe9;font-size:12px;color:#476357;font-weight:600}
+.event code{font:13px var(--mono);overflow-wrap:anywhere}
+.event span:nth-child(1){color:#647870}
+.event .row{gap:8px}.event i{font-style:normal;display:inline-block;padding:3px 9px;border-radius:6px;background:#eef2ef;font-size:13px;font-weight:550}
+.event .passed{background:#e0f4dc;color:#1e643b}
+.event .failed{background:#ffe5df;color:#92301a}
+.event .alert{background:#fff0c9;color:#855716}
+#notice,#error{background:#fff3d8;color:#754d0e;padding:14px 18px;border-radius:12px;margin:0 0 14px}
+[hidden],:empty#error,:empty#notice{display:none!important}
+.more{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px}
+details{margin:20px 0;color:var(--mute);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px 0}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0 36px;color:var(--mute);font-size:13px}
+dialog{color:var(--ink);border:0;border-radius:16px;padding:24px;width:min(580px,92vw)}
+dialog::backdrop{background:#051f1bc4}
+textarea{display:block;width:100%;height:230px;font:13px var(--mono);margin:16px 0;padding:12px;border:1px solid #9db5ac;border-radius:10px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#0d3b30;color:#fff;padding:12px 22px;border-radius:10px;box-shadow:0 4px 18px #1234;z-index:5}
+@media(max-width:850px){
+.intro{grid-template-columns:1fr;gap:20px;padding:25px 0 15px}.intro p{max-width:none}
+#drop{padding:15px 6px}.top{grid-template-columns:1fr}.plot{padding:14px 22px 20px}
+.summary{padding:24px 23px 16px}.summary h2{margin:8px 0}.metric{padding:0 18px;gap:6px}
+.event{grid-template-columns:78px 1fr 1.1fr 1fr;padding:12px;gap:7px}
+}
+@media(max-width:610px){
+nav{height:60px}.brand{font-size:21px}nav .row{gap:5px}.lock{display:none}.intro p{font-size:14px}
+.actions{width:100%}.actions button{padding:9px;font-size:13px;flex:1;gap:5px;white-space:nowrap}
+.metric{padding:0 5px;text-align:center;flex-direction:column;line-height:1.35;font-size:12px}.metric b{font-size:22px}
+.toolbar{gap:8px}.plot{padding:12px 12px 16px}.point i{width:32px;height:32px;border-width:3px}
+.legend{gap:9px;font-size:11px}.point b,.point span{font-size:10px}
+.event{grid-template-columns:1fr 1.1fr 1fr;font-size:12px}.event span:nth-child(2){display:none}.event i{padding:4px 6px;font-size:11px}.event code{font-size:12px}
+.section{margin-top:20px}.section h2{font-size:20px}.head{gap:6px}.intro .row{gap:5px}footer{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#11392e"/><path d="m7 18 7 7L28 11" fill="none" stroke="#c3fa85" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="24" r="3.4" fill="#ffcb71"/></svg>Aftergreen</div>
+<div class="row"><span class="lock" id="local"></span><button id="lang"></button><a href="https://github.com/katayama502/aftergreen" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+</nav></header>
+<main class="wrap">
+<div class="intro">
+<div><h1 id="title"></h1><p id="lead"></p></div>
+<div id="drop">
+<input hidden id="file" type="file" accept=".jsonl,.ndjson,.txt,.json">
+<div class="row"><button class="primary" id="open"></button><button id="paste"></button></div>
+<small id="droptext"></small>
+</div></div>
+<div id="error" role="alert"></div>
+<div class="toolbar"><div class="row"><span class="tag" id="mode"></span><strong id="source"></strong></div><div class="row"><label for="example" id="examples"></label><select id="example"></select></div></div>
+<div id="notice"></div>
+<section class="hero" id="hero" aria-live="polite">
+<div class="top"><div class="summary"><div class="eyebrow" id="status"></div><h2 id="verdict"></h2><p id="why"></p></div>
+<div class="plot"><div class="head"><span class="mono" id="sequence"></span><span id="window"></span></div><div class="track" id="track"></div><div class="legend" id="legend"></div></div></div>
+<div id="counts" class="counts"></div></section>
+<div class="head section"><h2 id="evidence"></h2><div class="actions"><button id="copy"></button><button id="md"></button><button id="png"></button></div></div>
+<div class="panel" id="table"></div><div id="pages" class="more"></div>
+<details><summary id="help"></summary><p id="limits"></p></details>
+<footer><span>Aftergreen 0.1.0 · MIT</span><a href="https://github.com/katayama502/aftergreen/issues" target="_blank" rel="noopener noreferrer" id="issues"></a></footer>
+</main>
+<dialog id="dialog"><div class="head"><h2 id="dialogTitle"></h2><button id="cancel" aria-label="Close">✕</button></div>
+<textarea id="input" aria-labelledby="dialogTitle" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="analyze" class="primary"></button></dialog>
+<div id="toast" role="status" hidden></div>
+<script>'use strict';
+// Shared by the CLI and the offline page. Never execute a recorded command.
+// Only fixed labels, counts and line numbers cross the report boundary.
+const Aftergreen = (() => {
+  const engines = [
+    ['npm test', /^(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|t)\b/i],
+    ['pytest', /^(?:(?:uv run|poetry run) )?(?:python[3.]* -m )?pytest\b/i],
+    ['unittest', /^python[3.]* -m unittest\b/i],
+    ['vitest', /^(?:(?:npx|pnpm exec|bunx|yarn) )?vitest(?: run)?\b/i],
+    ['jest', /^(?:(?:npx|pnpm exec|bunx|yarn) )?jest\b/i],
+    ['playwright', /^(?:(?:npx|pnpm exec|bunx|yarn) )?playwright test\b/i],
+    ['node --test', /^node --test\b/i],
+    ['go test', /^go test\b/i],
+    ['cargo test', /^cargo test\b/i],
+    ['dotnet test', /^dotnet test\b/i],
+    ['make test', /^make test\b/i],
+    ['rspec', /^(?:bundle exec )?rspec\b/i]
+  ];
+  const str = x => typeof x === 'string' ? x : '';
+  const array = x => Array.isArray(x) ? x : [];
+  function json(s) {
+    if (s && typeof s === 'object') return s;
+    try { return JSON.parse(s) || {}; } catch { return {}; }
+  }
+  function command(input) {
+    let cmd = input?.cmd ?? input?.command ?? input;
+    if (Array.isArray(cmd)) {
+      cmd = /^.*(?:bash|zsh|sh)$/.test(str(cmd[0])) && /^-[a-z]*c$/.test(str(cmd[1]))
+        ? cmd[2] : cmd.map(str).join(' ');
+    }
+    const raw = str(cmd).trim();
+    if (raw.length>65536) return '';
+    const wrapped = raw.match(/^(?:\/[\w.-]+)*\/?(?:bash|zsh|sh)\s+-[a-z]*c\s+(?:'([^']*)'|"([^"]*)")$/);
+    return wrapped ? wrapped[1] ?? wrapped[2] : raw;
+  }
+  function classify(cmd) {
+    const normalized = cmd.replace(/^(?:[A-Z_]+\w*=[\w.-]+\s+)*/, '').replace(/[ \t]+/g, ' ');
+    const compound = /[|;&\n<>$#\x60]/.test(normalized);
+    const pieces = normalized.split(/[|;&\n]/);
+    for (const part of pieces) {
+      for (const [name, re] of engines) {
+        const match = part.trim().match(re);
+        if (!match) continue;
+        const tail = part.trim().slice(match[0].length).trim();
+        // Unfamiliar options or arguments narrow our confidence in the scope.
+        const scoped = tail.split(' ').some(x => x &&
+          !/^(?:--|-q+|-v+|--quiet|--verbose|--ci|--runInBand|--run|--all|--workspace|--no-color)$/.test(x) &&
+          !(name === 'go test' && x === './...'));
+        const label = name === 'npm test' ? match[0].split(' ')[0].toLowerCase() + ' test' : name;
+        return {kind:'test', label, compound, scoped:scoped || (name === 'go test' && !tail.includes('./...'))};
+      }
+    }
+    if (/\b(?:apply_patch|tee|mv|cp|rm|touch|mkdir|rmdir|truncate|patch)\b|\bsed\s+[^;\n]*-i|\bgit\s+(?:restore|reset|checkout|switch|apply|pull|merge|rebase|stash|cherry-pick)\b|(?:^|[^2])>>?(?!&)|\b(?:writeFile|write_text|write_bytes)\b/.test(cmd))
+      return {kind:'edit', label:'Shell', possible:true};
+    if (!compound && /^(?:ls|pwd|cat|head|tail|rg|grep|wc|which|git (?:show|log|diff|status|rev-parse))\b/.test(normalized)) return null;
+    return {kind:'gap', label:'Shell'};
+  }
+
+  function result(output, error) {
+    let raw = Array.isArray(output) ? output.map(x=>str(x?.text)).join('\n') : str(output);
+    const obj = json(output);
+    const exit = obj?.metadata?.exit_code ?? obj?.exit_code;
+    let code = Number.isInteger(exit) ? exit : undefined;
+    if (typeof obj?.output === 'string') raw = obj.output;
+    raw = raw.replace(/\x1b\[[0-9;]*m/g, '');
+    const m = raw.slice(0,512).match(/^(?:Process exited with code|Exit code:?|Command exited with code)\s*(-?\d+)\s*$/im);
+    if (code === undefined && m) code = Number(m[1]);
+    const fail = !!error || (code !== undefined && code !== 0) ||
+      /(?:\b[1-9]\d* (?:failed|errors?|failures?)\b|^[✖ℹ# ]*fail\s+[1-9]|^FAIL(?:\s|$)|test result: FAILED|^not ok\b|^Script failed|^FAILED\b|\b[1-9]\d* errors? during collection)/im.test(raw);
+    const empty = /\bno tests? (?:found|ran|collected|to run)\b/i.test(raw);
+    const summary = !empty && /\b[1-9]\d* (?:tests? )?passed\b|^[ℹ# ]*pass\s+[1-9]\d*\b|^ok\s+\S+\s+[\d.]+s|\b[1-9]\d* examples?, 0 failures|^Ran [1-9]\d* tests? [\s\S]{0,120}\bOK\b|Passed!\s+-\s+Failed:\s+0,\s+Passed:\s+[1-9]/im.test(raw);
+    const skip = /\b[1-9]\d* (?:skipped|pending|ignored|deselected|todo)\b|^[ℹ# ]*(?:skipped|todo)\s+[1-9]/im.test(raw);
+    return {fail, summary, skip, zero:code === 0, running:/Process running with session ID|Script running with cell ID/i.test(raw)};
+  }
+
+  function audit(text) {
+    if (typeof text !== 'string') throw new TypeError('Expected JSONL text');
+    const events = [], calls = new Map(), sources = new Set(), sessions = new Set();
+    let malformed = 0, unmatched = 0, line = 0;
+    function add(id, data, source) {
+      sources.add(source);
+      if (!data) return;
+      const e = {...data, line, end:null, status:'pending'};
+      events.push(e);
+      if (typeof id === 'string' && id) calls.set(id,e);
+    }
+    function finish(id, out, err) {
+      const e = calls.get(id);
+      if (!e) return;
+      calls.delete(id);
+      e.end = line;
+      const r = result(out,err);
+      if (e.kind === 'gap') { e.status='unknown'; return; }
+      if (e.kind === 'edit') {
+        e.status = e.possible || r.fail || r.running ? 'possible' : 'edit';
+        return;
+      }
+      e.status = r.fail ? 'failed' : e.compound ? 'compound' :
+        r.running || !r.summary || (!r.zero && !e.claude) ? 'unknown' :
+        e.scoped || r.skip ? 'limited' : 'passed';
+    }
+    function codex(p) {
+      const id = p.call_id;
+      if (['function_call_output','custom_tool_call_output'].includes(p.type)) {
+        finish(id,p.output,p.status==='failed'); return;
+      }
+      if (!['function_call','custom_tool_call','local_shell_call'].includes(p.type)) return;
+      let data;
+      if (p.name === 'apply_patch') data = {kind:'edit',label:'Patch'};
+      else if (['shell','shell_command','exec_command'].includes(p.name) || p.type==='local_shell_call')
+        data = classify(command(p.action || json(p.arguments)));
+      else if (p.name === 'exec') {
+        // Code-mode wrappers are JavaScript. Never evaluate them or guess exit
+        // codes from another call. Attribute only a single literal command.
+        const js = str(p.input);
+        const matches = js.match(/\bexec_command\s*\(/g) || [];
+        const literal = js.match(/\bexec_command\s*\(\s*\{\s*["']?cmd["']?\s*:\s*("(?:[^"\\]|\\.)*"|'[^'\\]*')\s*[,}]/);
+        if (/\bapply_patch\s*\(/.test(js)) data={kind:'edit',label:'Patch',possible:true};
+        else if (matches.length===1 && literal) {
+          const cmd = literal[1][0] === '"' ? json(literal[1]) : literal[1].slice(1,-1);
+          data = classify(str(cmd));
+          if (data?.kind==='test') data.compound = true;
+        } else data={kind:'gap',label:'Code mode'};
+      } else if (!['update_plan','view_image','list_mcp_resources','request_user_input'].includes(p.name))
+        data={kind:'gap',label:'Other tool'};
+      add(id || p.id,data,'Codex');
+    }
+    for (const raw of text.split('\n')) {
+      line++;
+      if (!raw.trim()) continue;
+      let row;
+      try { row=JSON.parse(raw.trim()); } catch { malformed++; continue; }
+      if (!row || Array.isArray(row) || typeof row !== 'object') { malformed++; continue; }
+      if (row.type==='session_meta') sources.add('Codex');
+      if (['assistant','user'].includes(row.type) && row.message?.content) sources.add('Claude Code');
+      const sid = row.sessionId || (row.type==='session_meta' && row.payload?.id);
+      if (typeof sid === 'string') sessions.add(sid);
+      if (row.type==='response_item' && row.payload) codex(row.payload);
+      if (row.type==='item.started' && row.item?.type==='command_execution') {
+        add(row.item.id,classify(command(row.item)), 'Codex');
+      }
+      if (row.type==='item.completed' && row.item) {
+        const i=row.item;
+        if (i.type==='file_change' || i.type==='command_execution') {
+          if (!calls.has(i.id)) add(i.id,i.type==='file_change'?{kind:'edit',label:'Patch'}:classify(command(i)), 'Codex');
+          finish(i.id,{output:i.aggregated_output,exit_code:i.exit_code},i.status!=='completed' || (i.type==='command_execution' && i.exit_code!==null && i.exit_code!==undefined && i.exit_code!==0));
+        }
+      }
+      for (const b of array(row.message?.content)) {
+        if (b?.type==='tool_use') {
+          let data;
+          if (['Edit','Write','MultiEdit','NotebookEdit'].includes(b.name)) data={kind:'edit',label:b.name};
+          else if (['Bash','PowerShell'].includes(b.name)) data=classify(command(b.input));
+          else if (!['Read','Glob','Grep','TodoWrite','WebSearch','WebFetch','AskUserQuestion'].includes(b.name))
+            data={kind:'gap',label:'Other tool'};
+          if (data) data.claude=true;
+          add(b.id,data,'Claude Code');
+        } else if (b?.type==='tool_result') finish(b.tool_use_id,b.content,b.is_error);
+      }
+    }
+    for (const e of events) {
+      delete e.claude;
+      if (e.end===null) { unmatched++; e.status=e.kind==='edit'?'possible':'unknown'; }
+    }
+    const tests = events.filter(e=>e.kind==='test'), edits=events.filter(e=>e.kind==='edit');
+    const last=tests.at(-1), edit=edits.at(-1);
+    // A run must start strictly after the edit *finished*. A concurrent
+    // edit can make even a test that finishes later out of date.
+    const after = last ? edits.filter(e=>!e.end || e.end>=last.line) : [];
+    const mixed = sessions.size>1 || sources.size>1;
+    const gaps = events.filter(e=>e.kind==='gap');
+    const ambiguous = mixed || malformed>0 || unmatched>0 ||
+      (last && (gaps.some(e=>e.end>=last.line) ||
+        tests.some(e=>e!==last && e.end>=last.line)));
+    let status = 'none';
+    if (last) {
+      if (last.status==='failed') status='failed';
+      else if (last.status==='passed' && after.length) status='stale';
+      else if (last.status==='passed') status=ambiguous?'unknown':'current';
+      else status=last.status;
+    }
+    if (mixed) status='unknown';
+    return {status, source:[...sources].join(' + ') || 'Unknown', tests:tests.length,
+      edits:edits.length, lastTest:last?.line ?? null, lastEdit:edit?.line ?? null,
+      laterEdits:after.length, malformed, unmatched, mixed, gaps:gaps.length, events};
+  }
+  const advice = {
+    stale:'Run the project tests again after the last change.',
+    failed:'Review the failure and rerun the tests on the latest code.',
+    none:'No supported test command found. Check the input and run the project tests.',
+    limited:'Check the test selection and skips. Run the intended suite.',
+    compound:'Run the test command on its own and capture its exit status.',
+    unknown:'Check the original log and rerun with an explicit test summary and exit code.',
+    current:'A passing run is visible. Confirm the intended scope before merging.'
+  };
+  function markdown(r) {
+    const rows = r.events.map(e=>'| '+[e.line,e.end??'—',e.label,e.status].join(' | ')+' |');
+    return ['## Aftergreen · '+r.status.toUpperCase(), '', advice[r.status], '',
+      r.source+' · '+r.tests+' test runs · '+r.edits+' possible or observed edits · '+r.laterEdits+' overlapping or later edits',
+      'Malformed rows: '+r.malformed+' · Unpaired calls: '+r.unmatched+' · Opaque tools: '+r.gaps+' · Mixed: '+r.mixed,'',
+      '| Start line | Result line | Tool | Observation |','|---:|---:|---|---|',...rows,'',
+      'Based only on recognized events in one log. Does not establish coverage or current repository state.',
+      'https://github.com/katayama502/aftergreen',''].join('\n');
+  }
+  return {audit, markdown, advice};
+})();
+if (typeof module !== 'undefined') module.exports=Aftergreen;
+
+'use strict';
+// Synthetic examples. No real sessions, prompts, file contents or user identifiers.
+function examples() {
+  function claude(steps) {
+    const rows=[];
+    steps.forEach(([name,command,out,error],i)=>{
+      const id='tool_'+i;
+      rows.push({type:'assistant',message:{content:[{type:'tool_use',id,name,input:{command}}]}});
+      rows.push({type:'user',message:{content:[{type:'tool_result',tool_use_id:id,content:out||'OK',is_error:!!error}]}});
+    });
+    return rows.map(r=>JSON.stringify(r)).join('\n');
+  }
+  function codex(steps) {
+    const rows=[];
+    steps.forEach(([cmd,out,code=0],i)=>{
+      const call_id='call_'+i;
+      const item=payload=>rows.push({type:'response_item',payload:{...payload,call_id}});
+      item(cmd ? {type:'function_call',name:'exec_command',arguments:JSON.stringify({cmd})}
+        : {type:'custom_tool_call',name:'apply_patch',input:'*** Begin Patch\n*** Update File: demo.py\n@@\n-a\n+b\n*** End Patch'});
+      item({type:cmd?'function_call_output':'custom_tool_call_output',output:'Process exited with code '+code+'\nOutput:\n'+(out||'OK')});
+    });
+    return rows.map(r=>JSON.stringify(r)).join('\n');
+  }
+  const initial=[['Write'],['Edit'],['Bash','npm test','1 failed, 11 passed',true],['Edit'],['Bash','npm test','12 passed']];
+  return {
+    stale:claude([...initial,['Edit'],['Write']]),
+    compound:codex([[null],['pytest','1 failed',1],[null],['pytest | tail -1','14 passed']]),
+    limited:claude([...initial,['Edit'],['Bash','npx jest auth.spec.js','2 passed']]),
+    current:codex([[null],['pytest','1 failed',1],[null],[null],['pytest -q','26 passed']])
+  };
+}
+if (typeof module !== 'undefined') module.exports=examples;
+
+'use strict';
+const $=id=>document.getElementById(id);
+let ja=navigator.language.startsWith('ja'), sample='stale', page=0, toastTimer;
+const demos=examples();
+let r=Aftergreen.audit(demos.stale);
+const t=(en,jp)=>ja?jp:en;
+const icons={
+  passed:'M4 12l5 5L20 6', failed:'M6 6l12 12M18 6 6 18',
+  edit:'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',
+  unknown:'M12 5v9m0 4v1', copy:'M9 9h11v12H9zM15 5V3H4v12h2',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  folder:'M2 6h8l2 3h10l-2 11H3L2 6zM4 6V4h6l2 2h7v3',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+  picture:'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8h1',
+  clock:'M12 7v6l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'
+};
+function icon(name,size=17){
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+(icons[name]||icons.unknown)+'"/></svg>';
+}
+function verdict(){
+  return ({
+    stale:t('An edit followed a pass.','合格後に再編集の形跡があります'),
+    current:t('A passing run is on record.','直近のテストに合格記録があります'),
+    failed:t('The last run shows a failure.','直近のテストに失敗の記録があります'),
+    limited:t('The test scope may be limited.','一部のテストだけの可能性があります'),
+    compound:t('The result may be masked.','終了コードだけでは判断できません'),
+    unknown:t('The evidence is incomplete.','判定に必要な情報が不足しています'),
+    none:t('No recognized test run.','対応するテスト実行が見つかりません')
+  })[r.status];
+}
+function reason(){
+  return ({
+    stale:t('The run on line '+r.lastTest+' passed. Edits during or after that run may have changed the code. Test again before merging.',
+      r.lastTest+'行目のテスト開始以降に編集の記録が'+r.laterEdits+'件あります。マージ前に再テストしてください。'),
+    current:t('No later edit was detected. Confirm the intended tests ran on the right project.','その後の編集は検出されませんでした。対象プロジェクトとテスト範囲は別途確認してください。'),
+    failed:t('Check the failure at line '+r.lastTest+' and test the latest code again.',r.lastTest+'行目からの失敗内容を確認し、最新版で再テストしてください。'),
+    limited:t('Arguments or skipped cases may limit this run. Check the selection and rerun the intended suite.','引数による絞り込みやスキップを確認し、対象全体でテストしてください。'),
+    compound:t('A pipe, chained command or script can hide the test exit status. Run the test directly.','パイプや複合コマンドではテストの終了状態が隠れる場合があります。単独で再実行してください。'),
+    unknown:t('Review the log for missing results, overlapping commands or unsupported tools. Run one suite directly.','結果の欠落、実行の重複、未対応のツールを確認し、テストを単独で実行してください。'),
+    none:t('Check the file format or run a supported test command and import the log again.','ログ形式を確認し、対応するテストコマンドの実行後に再度読み込んでください。')
+  })[r.status];
+}
+function alertEdit(e){return e.kind==='edit' && r.lastTest && (!e.end||e.end>=r.lastTest)}
+function label(e){
+  if(alertEdit(e)) return t('Recheck','要再確認');
+  return ({passed:t('Passed','合格'),failed:t('Failed','失敗'),unknown:t('Unknown','不明'),possible:t('Possible edit','編集の可能性'),compound:t('Indirect','複合実行'),limited:t('Limited','範囲限定'),edit:t('Edit','編集')})[e.status];
+}
+function render(){
+  document.documentElement.lang=ja?'ja':'en';
+  const words={
+    lang:t('日本語','English'),paste:t('Paste log','貼り付け'),droptext:t('or drop one .jsonl file here · up to 32 MiB','または .jsonl を1件ドロップ（32 MiBまで）'),
+    lead:t('Trace edits and test runs in Claude Code or Codex logs. Everything runs in this tab.','Claude Code・Codex のログから、編集とテストの順序を確認。解析はこのブラウザー内で完結します。'),
+    mode:sample?t('Sample','サンプル'):t('Local file','読み込み済み'),source:r.source,examples:t('Try a case','例を試す'),
+    verdict:verdict(),why:reason(),sequence:t('Event order','記録順'),evidence:t('Run history','実行履歴'),
+    help:t('How to find logs & read results','ログの場所と判定の読み方'),issues:t('Report an issue ↗','不具合の報告 ↗'),
+    limits:t('Choose a single session from ~/.claude/projects/ or ~/.codex/sessions/ (common CLI locations). Order follows JSONL lines, not elapsed time. The latest recognized run determines the result. Unknown commands, other sessions, hidden scripts and changes outside the log may affect it. A pass is evidence for that run only. Exports omit prompts, paths, arguments and output.','一般的な CLI の保存先は ~/.claude/projects/ と ~/.codex/sessions/ です。1セッション分を選んでください。横軸はログの出現順です。判定は最後に認識したテストが対象です。外部の変更や未対応のコマンドは見落とす場合があり、全テストの合格は保証しません。出力には会話・パス・引数・生の出力を含めません。'),
+    dialogTitle:t('Paste a JSONL session','JSONL ログを貼り付け'),analyze:t('Inspect log','解析する')
+  };
+  for(const [key,value] of Object.entries(words)) $(key).textContent=value;
+  $('title').innerHTML=t('Did tests pass <em>after</em><br>the last edit?','最後の編集の<em>あとに</em>、<br>テストは通った？');
+  $('local').innerHTML=icon('lock',15)+t('Local only','端末内で解析');
+  $('open').innerHTML=icon('folder')+t('Open log','ログを開く');
+  $('copy').innerHTML=icon('copy')+t('Copy next step','再確認文をコピー');
+  $('md').innerHTML=icon('download')+'Markdown';
+  $('png').innerHTML=icon('picture')+'PNG';
+  const options={stale:t('Edited after pass','合格後に再編集'),compound:t('Piped output','パイプ経由'),limited:t('Filtered tests','一部だけ実行'),current:t('Retested','再テスト済み')};
+  if(!sample) $('example').replaceChildren(new Option(t('Select demo','デモを選択'),'',true,true));
+  else $('example').replaceChildren();
+  for(const [k,v] of Object.entries(options)) $('example').add(new Option(v,k,false,sample===k));
+  $('hero').className='hero '+r.status;
+  $('status').innerHTML=icon(r.status==='current'?'passed':r.status==='failed'?'failed':'clock',18)+r.status.toUpperCase();
+  $('notice').textContent=[
+    r.mixed?t('Multiple sessions detected. Use one at a time.','複数のセッションを検出。1件ずつ読み込んでください。'):'',
+    r.malformed?t('Malformed lines: ','形式エラー ')+r.malformed:'',
+    r.unmatched?t('Unpaired calls: ','結果のない操作 ')+r.unmatched:'',
+    r.gaps?t('Opaque commands: ','詳細不明の操作 ')+r.gaps:''
+  ].filter(Boolean).join(' · ');
+  const visible=r.events.slice(-7);
+  $('window').textContent=visible.length+' / '+r.events.length+t(' latest events',' 件（末尾）');
+  $('track').innerHTML=visible.map(e=>'<div class="point '+(alertEdit(e)?'alert':e.status)+'"><b>'+t(e.kind==='edit'?'Edit':e.kind==='test'?'Test':'?',e.kind==='edit'?'編集':e.kind==='test'?'試験':'?')+'</b><i>'+icon(e.kind==='edit'?'edit':e.status,16)+'</i><span>L'+e.line+'</span></div>').join('');
+  $('legend').innerHTML=[['#d2e4de',t('Edit','編集')],['#ffa097',t('Failed','失敗')],['#b9f67e',t('Passed','合格')],['#ffcb71',t('Review','要確認')]].map(([c,s])=>'<span style="--c:'+c+'">'+s+'</span>').join('');
+  $('counts').innerHTML=[[r.edits,t('Edit signals','編集の記録')],[r.tests,t('Test runs','テスト実行')],[r.laterEdits,t('Edits since test start','最終テスト開始以降の編集')]].map(([n,l])=>'<div class="metric"><b>'+n+'</b>'+l+'</div>').join('');
+  renderTable();
+}
+function renderTable(){
+  const list=r.events.slice().reverse().slice(page*12,page*12+12);
+  const columns=t(['Log lines','Action','Tool / runner','Observation'],['ログ行','操作','ツール','結果']);
+  $('table').innerHTML='<div class="event">'+columns.map(c=>'<span>'+c+'</span>').join('')+'</div>'+list.map(e=>
+    '<div class="event"><span><code>'+e.line+' → '+(e.end??'—')+'</code></span><span>'+({edit:t('File edit','編集'),test:t('Test run','テスト'),gap:t('Other','その他')})[e.kind]+'</span><code>'+e.label+'</code><span><i class="'+(alertEdit(e)?'alert':e.status)+'">'+label(e)+'</i></span></div>').join('');
+  $('pages').replaceChildren();
+  const total=Math.ceil(r.events.length/12);
+  if(total>1) for(const step of [-1,0,1]){
+    if(!step) { $('pages').append((page+1)+' / '+total);continue; }
+    const b=document.createElement('button');
+    b.textContent=step===1?t('Older','古い記録'):t('Newer','新しい記録');
+    b.disabled=page+step<0||page+step>=total;
+    b.onclick=()=>{page+=step;renderTable();$('evidence').scrollIntoView()};
+    $('pages').append(b);
+  }
+}
+function message(s){
+  $('toast').textContent=s;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2700);
+}
+function save(blob,ext){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='aftergreen-'+(sample?'sample-':'')+r.status+'.'+ext;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function card(){
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=630;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#102e29';c.fillRect(0,0,1200,630);
+  function text(s,x,y,size,color='#fff'){
+    c.fillStyle=color;c.font='600 '+size+'px system-ui, sans-serif';c.fillText(s,x,y,1060);
+  }
+  text('✓  Aftergreen',65,80,34,'#c3fa85');
+  text((sample?'SAMPLE  /  ':'')+r.source,790,80,24,'#bfd7cb');
+  text(r.status.toUpperCase(),65,182,28,r.status==='current'?'#c3fa85':'#ffcb71');
+  text(verdict(),65,258,54);
+  text(r.edits+t(' edit signals',' 件の編集')+'   /   '+r.tests+t(' test runs',' 回のテスト')+'   /   '+r.laterEdits+t(' edits since test start',' 件が最終テスト開始以降'),65,335,28,'#cee1d5');
+  const items=r.events.slice(-10);
+  items.forEach((e,i)=>{
+    c.fillStyle=alertEdit(e)?'#ffcb71':e.status==='passed'?'#c3fa85':e.status==='failed'?'#ffa097':e.status==='edit'?'#d2e4de':'#ffcb71';
+    c.fillRect(65+108*i,410,94,9);
+    text(e.kind.toUpperCase(),65+108*i,456,19);
+  });
+  text('github.com/katayama502/aftergreen',65,573,23,'#bfd7cb');
+  text('Log evidence only',900,573,21,'#bfd7cb');
+  canvas.toBlob(b=>b&&save(b,'png'));
+}
+let request=0;
+function load(raw,key=''){
+  request++;
+  $('error').textContent='';
+  if(!key && new Blob([raw]).size>32*1024*1024) return invalid();
+  const next=Aftergreen.audit(raw);
+  if(next.source==='Unknown') return invalid();
+  r=next;sample=key;page=0;render();
+}
+function invalid(){
+  $('error').textContent=t('Could not load this session. Use one Claude Code or Codex JSONL file up to 32 MiB. The previous report is still shown.','読み込めませんでした。32 MiB以内の Claude Code または Codex の JSONL を1件選択してください。下には直前の結果を表示しています。');
+}
+async function read(files){
+  const id=++request;
+  if(files.length!==1||files[0].size>32*1024*1024) return invalid();
+  try { const raw=await files[0].text(); if(id===request) load(raw); }
+  catch { if(id===request) invalid(); }
+}
+$('file').onchange=()=>{read(Array.from($('file').files));$('file').value=''};
+$('open').onclick=()=>$('file').click();
+$('example').onchange=e=>{if(e.target.value) load(demos[e.target.value],e.target.value)};
+$('lang').onclick=()=>{ja=!ja;render()};
+$('paste').onclick=()=>{$('dialog').showModal();$('input').focus()};
+$('dialog').onclose=()=>{$('input').value=''};
+$('cancel').onclick=()=>$('dialog').close();
+$('analyze').onclick=()=>{const v=$('input').value;$('dialog').close();load(v)};
+document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+document.ondragleave=()=>$('drop').classList.remove('over');
+document.ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');read(e.dataTransfer.files)};
+$('md').onclick=()=>save(new Blob([sample?'**Synthetic sample**\n\n':'',Aftergreen.markdown(r)],{type:'text/markdown'}),'md');
+$('png').onclick=card;
+$('copy').onclick=async()=>{
+  const s=(sample?'[DEMO] ':'')+'Aftergreen · '+r.status+'\n'+reason()+'\n'+t('Report the exact command, scope, exit code and any skipped tests. If the code changes, verify it again.','実行コマンド、対象範囲、終了コード、スキップ件数を報告してください。再編集した場合はもう一度検証してください。');
+  try {await navigator.clipboard.writeText(s);message(t('Next step copied','再確認文をコピーしました'))}
+  catch {window.prompt(t('Copy this next step','再確認文をコピー'),s)}
+};
+render();
+</script>
+</body></html>
